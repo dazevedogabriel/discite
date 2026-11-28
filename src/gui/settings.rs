@@ -98,6 +98,14 @@ pub fn ui(app: &mut App, ui: &mut Ui) {
                             }
                         }
                     });
+                    row(ui, &tr!("web.row"), |ui| {
+                        if button(ui, &tr!("web.bring"), Btn::Secondary, 32.0).on_hover_text(tr!("web.hint")).clicked() {
+                            super::modals::web_merge(app);
+                        }
+                        if button(ui, &tr!("web.send"), Btn::Secondary, 32.0).on_hover_text(tr!("web.hint")).clicked() {
+                            app.modal = Some(super::modals::Modal::WebExport { decks: vec![], banks: vec![] });
+                        }
+                    });
                     row(ui, &tr!("settings.data_folder"), |ui| {
                         if button(ui, &tr!("settings.open_folder"), Btn::Secondary, 32.0).clicked() {
                             open_folder(&app.db.root);

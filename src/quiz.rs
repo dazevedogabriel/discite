@@ -319,8 +319,12 @@ impl Db {
 
     /// Registra uma resposta e reagenda a questão.
     pub fn answer_question(&self, q: &Question, chosen: usize, duration_ms: i64, clock: &Clock) -> Result<Question> {
+        self.answer_question_at(q, chosen, duration_ms, clock, srs::now_ms())
+    }
+
+    /// Como `answer_question`, mas no instante `now` (respostas vindas da web).
+    pub fn answer_question_at(&self, q: &Question, chosen: usize, duration_ms: i64, clock: &Clock, now: i64) -> Result<Question> {
         let ok = chosen == q.answer;
-        let now = srs::now_ms();
         let (due, interval) = schedule(q, ok, clock, now);
         let tx = self.conn.unchecked_transaction()?;
         tx.execute("INSERT INTO qlog (id, question_id, at, chosen, ok, duration_ms) VALUES (?1, ?2, ?3, ?4, ?5, ?6)", params![new_id(), q.id, now, chosen as i64, ok, duration_ms])?;

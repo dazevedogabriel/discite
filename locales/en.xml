@@ -1181,4 +1181,18 @@
   <string key="assistant.cmd_quiz_me">Ask me 5 questions about this page, one at a time, and grade my answers</string>
   <string key="assistant.cmd_weak">Which cards do I miss the most? Explain those topics from my notes</string>
 
+  <string key="web.row">Discite web (phone)</string>
+  <string key="web.send">Send to web…</string>
+  <string key="web.bring">Bring progress…</string>
+  <string key="web.hint">Makes a file to upload to Discite web, or merges here the progress downloaded from it.</string>
+  <string key="web.title">Send to Discite web</string>
+  <string key="web.text">Tick the decks (subdecks come along) and the question banks. Then upload the file to Discite web.</string>
+  <string key="web.decks">Decks</string>
+  <string key="web.banks">Question banks</string>
+  <string key="web.save">Save file</string>
+  <string key="web.filter">Discite web file</string>
+  <string key="web.packed">{cards} cards and {questions} questions saved ({skipped} with images were left out).</string>
+  <string key="web.not_progress">This file is not progress exported from Discite web.</string>
+  <string key="web.merged">{reviews} reviews and {answers} answers brought from the web · {older} older than the study here skipped · {unknown} unmatched.</string>
+  <string key="web.bring_long">Bring progress from Discite web</string>
 </language>

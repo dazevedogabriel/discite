@@ -32,6 +32,8 @@ enum Cmd {
     Browser(String),
     AiCards,
     Log,
+    WebSend,
+    WebBring,
 }
 
 struct Item {
@@ -85,6 +87,8 @@ fn items(app: &App, q: &str) -> Vec<Item> {
     push(tr!("app.toggle_theme"), "", "palette.actions", None, Cmd::ToggleTheme);
     push(tr!("palette.backup_now"), "", "palette.actions", None, Cmd::Backup);
     push(tr!("log.open"), "", "palette.actions", None, Cmd::Log);
+    push(tr!("web.title"), "", "palette.actions", None, Cmd::WebSend);
+    push(tr!("web.bring_long"), "", "palette.actions", None, Cmd::WebBring);
     push(tr!("palette.go_dashboard"), "01", "palette.navigate", None, Cmd::Go(Screen::Dashboard));
     push(tr!("palette.go_stats"), "02", "palette.navigate", None, Cmd::Go(Screen::Stats));
     push(tr!("palette.go_cards"), "03", "palette.navigate", None, Cmd::Go(Screen::Browser));
@@ -133,6 +137,8 @@ fn run(app: &mut App, cmd: Cmd) {
         Cmd::CustomStudy => app.modal = Some(super::modals::Modal::custom_study(None)),
         Cmd::AiCards => super::ai::open(app, super::ai::Scope::Page),
         Cmd::Log => super::logview::open(app),
+        Cmd::WebSend => app.modal = Some(super::modals::Modal::WebExport { decks: vec![], banks: vec![] }),
+        Cmd::WebBring => super::modals::web_merge(app),
         Cmd::Browser(q) => {
             app.browser.query = q;
             app.browser.dirty = true;

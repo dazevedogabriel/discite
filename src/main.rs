@@ -15,6 +15,7 @@ mod rich;
 mod search;
 mod srs;
 mod stats;
+mod web;
 
 fn main() {
     diag::init();

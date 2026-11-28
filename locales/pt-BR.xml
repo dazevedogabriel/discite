@@ -1174,4 +1174,18 @@
   <string key="assistant.cmd_quiz_me">Me faça 5 perguntas sobre esta página, uma por vez, e corrija minhas respostas</string>
   <string key="assistant.cmd_weak">Quais cartões eu mais erro? Explique esses assuntos com base nas minhas notas</string>
 
+  <string key="web.row">Discite web (celular)</string>
+  <string key="web.send">Enviar para a web…</string>
+  <string key="web.bring">Trazer progresso…</string>
+  <string key="web.hint">Gera um arquivo para subir no Discite web, ou junta aqui o progresso baixado de lá.</string>
+  <string key="web.title">Enviar para o Discite web</string>
+  <string key="web.text">Marque os baralhos (os sub-baralhos vão junto) e os bancos de questões. Depois suba o arquivo no Discite web.</string>
+  <string key="web.decks">Baralhos</string>
+  <string key="web.banks">Bancos de questões</string>
+  <string key="web.save">Salvar arquivo</string>
+  <string key="web.filter">Arquivo do Discite web</string>
+  <string key="web.packed">{cards} cartões e {questions} questões salvos ({skipped} com imagem ficaram de fora).</string>
+  <string key="web.not_progress">Esse arquivo não é um progresso exportado do Discite web.</string>
+  <string key="web.merged">{reviews} revisões e {answers} respostas trazidas da web · {older} mais antigas que o estudo daqui puladas · {unknown} sem correspondência.</string>
+  <string key="web.bring_long">Trazer progresso do Discite web</string>
 </language>

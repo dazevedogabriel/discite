@@ -33,6 +33,8 @@ pub enum Modal {
     DeleteBank(i64),
     DeleteQuestions(Vec<i64>),
     QuizSetup(Box<super::questions::Setup>),
+    /// Baralhos e bancos marcados para o Discite web.
+    WebExport { decks: Vec<i64>, banks: Vec<i64> },
 }
 
 pub struct CsvImport {
@@ -507,6 +509,10 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
                 ui.set_width(620.0);
                 csv_ui(app, ui, imp, &mut keep);
             }
+            Modal::WebExport { decks, banks } => {
+                ui.set_width(520.0);
+                web_ui(app, ui, decks, banks, &mut keep);
+            }
             Modal::PasteImport(imp) => {
                 ui.set_width(680.0);
                 paste_ui(app, ui, imp, &mut keep);
@@ -621,6 +627,65 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
     }
     if keep && app.modal.is_none() {
         app.modal = Some(modal);
+    }
+}
+
+// ─────────────────────── Discite web ───────────────────────
+
+fn web_ui(app: &mut App, ui: &mut Ui, decks: &mut Vec<i64>, banks: &mut Vec<i64>, keep: &mut bool) {
+    title(ui, &tr!("web.title"), &tr!("web.text"));
+    let all_banks: Vec<_> = app.subjects.iter().flat_map(|s| app.db.list_banks(s.id).unwrap_or_default()).collect();
+    egui::ScrollArea::vertical().max_height(380.0).show(ui, |ui| {
+        ui.set_width(ui.available_width());
+        for s in app.subjects.clone() {
+            label(ui, &s.name, serif(15.0, W::Semi), subject_color(s.color));
+            caps_label(ui, &tr!("web.decks"));
+            for d in app.decks.clone().iter().filter(|d| d.subject_id == s.id) {
+                let mut on = decks.contains(&d.id);
+                if checkbox(ui, &mut on, &app.deck_path(d.id)).clicked() {
+                    if on { decks.push(d.id) } else { decks.retain(|x| *x != d.id) }
+                }
+            }
+            let mine: Vec<_> = all_banks.iter().filter(|b| b.subject_id == s.id).collect();
+            if !mine.is_empty() {
+                caps_label(ui, &tr!("web.banks"));
+            }
+            for b in mine {
+                let mut on = banks.contains(&b.id);
+                if checkbox(ui, &mut on, &b.name).clicked() {
+                    if on { banks.push(b.id) } else { banks.retain(|x| *x != b.id) }
+                }
+            }
+            ui.add_space(6.0);
+        }
+    });
+    let (ok, cancel) = actions(ui, &tr!("web.save"), false, !decks.is_empty() || !banks.is_empty());
+    if cancel {
+        *keep = false;
+    }
+    if ok {
+        let name = format!("discite-web-{}.json", chrono::Local::now().format("%Y%m%d-%H%M"));
+        if let Some(path) = rfd::FileDialog::new().set_file_name(name).add_filter(tr!("web.filter"), &["json"]).save_file() {
+            match crate::web::pack(&app.db, decks, banks, &app.clock).and_then(|(text, n)| std::fs::write(&path, text).map(|_| n).map_err(Into::into)) {
+                Ok(n) => app.toast(tr!("web.packed", cards = n.cards, questions = n.questions, skipped = n.skipped)),
+                Err(e) => app.error(e),
+            }
+            *keep = false;
+        }
+    }
+}
+
+/// Junta o progresso baixado do Discite web.
+pub fn web_merge(app: &mut App) {
+    let Some(path) = rfd::FileDialog::new().add_filter(tr!("web.filter"), &["json"]).pick_file() else { return };
+    let res = std::fs::read_to_string(&path).map_err(anyhow::Error::from).and_then(|t| crate::web::merge(&app.db, &t, &app.decks, &app.presets, &app.clock));
+    match res {
+        Ok(m) => {
+            app.toast(tr!("web.merged", reviews = m.reviews, answers = m.answers, older = m.older, unknown = m.unknown));
+            app.data_version += 1;
+            app.changed();
+        }
+        Err(e) => app.error(e),
     }
 }
 

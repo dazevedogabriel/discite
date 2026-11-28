@@ -20,3 +20,5 @@ desktop.ini
 .vscode/
 .idea/
 *.swp
+
+/web/
